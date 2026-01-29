@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة نقاط البيع - Montaser</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- شاشة تسجيل الدخول -->
+    <div id="loginScreen" class="login-screen">
+        <div class="login-container">
+            <h1>نظام إدارة نقاط البيع</h1>
+            <div class="login-form">
+                <input type="password" id="passwordInput" placeholder="كلمة المرور" class="neumorphic-input">
+                <button onclick="login()" class="neumorphic-button">دخول</button>
+            </div>
+            <div id="loginError" class="error-message"></div>
+        </div>
+    </div>
+
+    <!-- الواجهة الرئيسية -->
+    <div id="mainApp" class="main-app hidden">
+        <!-- شريط التنقل -->
+        <nav class="navbar">
+            <div class="nav-brand">نظام إدارة نقاط البيع</div>
+            <div class="nav-tabs">
+                <button class="nav-tab active" onclick="showTab('dashboard', this)">لوحة المعلومات</button>
+                <button class="nav-tab" onclick="showTab('purchases', this)">المشتريات</button>
+                <button class="nav-tab" onclick="showTab('sales', this)">المبيعات</button>
+                <button class="nav-tab" onclick="showTab('products', this)">الأصناف</button>
+                <button class="nav-tab" onclick="showTab('suppliers', this)">الموردون</button>
+                <button class="nav-tab" onclick="showTab('customers', this)">العملاء</button>
+                <button class="nav-tab" onclick="showTab('debts', this)">الديون</button>
+                <button class="nav-tab" onclick="showTab('expenses', this)">المصروفات</button>
+                <button class="nav-tab" onclick="showTab('settings', this)">الإعدادات</button>
+            </div>
+            <div class="navbar-actions">
+                <button id="themeToggle" onclick="toggleTheme()" class="theme-toggle">🌙</button>
+                <button class="logout-btn" onclick="logout()">خروج</button>
+            </div>
+        </nav>
+
+        <!-- علامة تبويب لوحة المعلومات -->
+        <div id="dashboardTab" class="tab-content active">
+            <div class="dashboard-container">
+                <h3>لوحة المعلومات - التقارير الرئيسية</h3>
+
+                <!-- مؤشرات سريعة -->
+                <div id="quickIndicators" class="quick-indicators">
+                    <div class="indicator-card">
+                        <div class="indicator-icon">📦</div>
+                        <div class="indicator-info">
+                            <div class="indicator-label">إجمالي المنتجات</div>
+                            <div class="indicator-value" id="totalProductsIndicator">0</div>
+                        </div>
+                    </div>
+                    <div class="indicator-card warning">
+                        <div class="indicator-icon">⚠️</div>
+                        <div class="indicator-info">
+                            <div class="indicator-label">منخفضة المخزون</div>
+                            <div class="indicator-value" id="lowStockIndicator">0</div>
+                        </div>
+                    </div>
+                    <div class="indicator-card">
+                        <div class="indicator-icon">👥</div>
+                        <div class="indicator-info">
+                            <div class="indicator-label">العملاء</div>
+                            <div class="indicator-value" id="customersIndicator">0</div>
+                        </div>
+                    </div>
+                    <div class="indicator-card">
+                        <div class="indicator-icon">🏪</div>
+                        <div class="indicator-info">
+                            <div class="indicator-label">الموردين</div>
+                            <div class="indicator-value" id="suppliersIndicator">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- قسم المشتريات -->
+                <div class="dashboard-section">
+                    <h4>المشتريات</h4>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">مشتريات اليوم</div>
+                            <div class="stat-value" id="purchasesToday">0.00</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">مشتريات الأسبوع</div>
+                            <div class="stat-value" id="purchasesWeek">0.00</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">مشتريات الشهر</div>
+                            <div class="stat-value" id="purchasesMonth">0.00</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">إجمالي المشتريات</div>
+                            <div class="stat-value" id="purchasesTotal">0.00</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- قسم المبيعات -->
+                <div class="dashboard-section">
+                    <h4>المبيعات</h4>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">مبيعات اليوم</div>
+                            <div class="stat-value" id="salesToday">0.00</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">مبيعات الأسبوع</div>
+                            <div class="stat-value" id="salesWeek">0.00</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">مبيعات الشهر</div>
+                            <div class="stat-value" id="salesMonth">0.00</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">إجمالي المبيعات</div>
+                            <div class="stat-value" id="salesTotal">0.00</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- قسم المصروفات -->
+                <div class="dashboard-section">
+                    <h4>المصروفات</h4>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">مصروفات اليوم</div>
+                            <div class="stat-value" id="expensesToday">0.00</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">مصروفات الأسبوع</div>
+                            <div class="stat-value" id="expensesWeek">0.00</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">مصروفات الشهر</div>
+                            <div class="stat-value" id="expensesMonth">0.00</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">إجمالي المصروفات</div>
+                            <div class="stat-value" id="expensesTotal">0.00</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- قسم حركة الخزنة -->
+                <div class="dashboard-section">
+                    <h4>حركة الخزنة - المقبوضات</h4>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">مقبوضات اليوم</div>
+                            <div class="stat-value" id="receiptsToday">0.00</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">مقبوضات الأسبوع</div>
+                            <div class="stat-value" id="receiptsWeek">0.00</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">مقبوضات الشهر</div>
+                            <div class="stat-value" id="receiptsMonth">0.00</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">مقبوضات العام</div>
+                            <div class="stat-value" id="receiptsYear">0.00</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">إجمالي المقبوضات</div>
+                            <div class="stat-value" id="receiptsTotal">0.00</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- قوائم Top 10 -->
+                <div class="dashboard-lists">
+                    <div class="top-list">
+                        <h4>أكثر 10 أصناف مبيعاً من حيث الكمية</h4>
+                        <div id="topProductsList" class="list-container"></div>
+                    </div>
+                    <div class="top-list">
+                        <h4>أكثر 10 مديونين عليهم مبالغ</h4>
+                        <div id="topDebtorsList" class="list-container"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- علامة تبويب المشتريات -->
+        <div id="purchasesTab" class="tab-content">
+            <div id="purchasesContent"></div>
+        </div>
+
+        <!-- علامة تبويب المبيعات -->
+        <div id="salesTab" class="tab-content">
+            <div class="sales-container">
+                <!-- قائمة المنتجات -->
+                <div class="products-grid">
+                    <h3>المنتجات المتاحة</h3>
+                    <div class="low-stock-alert" id="lowStockAlert"></div>
+                    <div id="productsGrid" class="grid"></div>
+                </div>
+
+                <!-- سلة المشتريات -->
+                <div class="cart-section">
+                    <h3>سلة المشتريات</h3>
+                    <div id="cartItems" class="cart-items"></div>
+                    <div class="cart-total">
+                        <div class="total-row">
+                            <span>المجموع الفرعي:</span>
+                            <span id="subtotal">0.00</span>
+                        </div>
+                        <div class="total-row">
+                            <span id="taxLabel">الضريبة:</span>
+                            <span id="tax">0.00</span>
+                        </div>
+                        <div class="total-row total-final">
+                            <span>المجموع النهائي:</span>
+                            <span id="total">0.00</span>
+                        </div>
+                    </div>
+
+                    <!-- طريقة الدفع -->
+                    <div class="payment-method-section">
+                        <h4>طريقة الدفع:</h4>
+                        <div class="payment-options">
+                            <label class="payment-option">
+                                <input type="radio" name="salePayment" value="cash" checked onchange="toggleCustomerSelection()">
+                                <span class="tag tag-cash">نقداً</span>
+                            </label>
+                            <label class="payment-option">
+                                <input type="radio" name="salePayment" value="credit" onchange="toggleCustomerSelection()">
+                                <span class="tag tag-credit">على الحساب</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- اختيار العميل للمبيعات الآجلة -->
+                    <div id="customerSelection" class="customer-selection hidden">
+                        <h4>اختيار العميل:</h4>
+                        <select id="saleCustomer" class="neumorphic-input">
+                            <option value="">اختر العميل</option>
+                        </select>
+                    </div>
+
+                    <div class="cart-actions">
+                        <button onclick="clearCart()" class="neumorphic-button secondary">مسح السلة</button>
+                        <button onclick="completeSale()" class="neumorphic-button primary">إنهاء عملية البيع</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- علامة تبويب الأصناف -->
+        <div id="productsTab" class="tab-content">
+            <div class="products-management">
+                <div class="section-header">
+                    <h3>إدارة الأصناف</h3>
+                    <button onclick="showAddProductForm()" class="neumorphic-button">إضافة صنف جديد</button>
+                </div>
+
+                <!-- نموذج إضافة صنف -->
+                <div id="addProductForm" class="form-container hidden">
+                    <h4>إضافة صنف جديد</h4>
+                    <div class="form-grid">
+                        <input type="text" id="productName" placeholder="اسم الصنف" class="neumorphic-input">
+                        <input type="text" id="productCode" placeholder="كود الصنف" class="neumorphic-input">
+                        <input type="text" id="productUnit" placeholder="الوحدة (كيلو، قطعة)" class="neumorphic-input">
+                        <input type="number" id="productStockQuantity" placeholder="رصيد المخزون" class="neumorphic-input" step="0.01">
+                        <input type="number" id="productCostPrice" placeholder="سعر الشراء" class="neumorphic-input" step="0.01">
+                        <input type="number" id="productSellPrice" placeholder="سعر البيع" class="neumorphic-input" step="0.01">
+                    </div>
+                    <div class="form-actions">
+                        <button onclick="hideAddProductForm()" class="neumorphic-button secondary">إلغاء</button>
+                        <button onclick="addProduct()" class="neumorphic-button primary">حفظ العملية</button>
+                    </div>
+                </div>
+
+                <!-- قائمة الأصناف -->
+                <div id="productsList" class="products-list"></div>
+            </div>
+        </div>
+
+        <!-- علامة تبويب الموردون -->
+        <div id="suppliersTab" class="tab-content">
+            <div class="suppliers-management">
+                <div class="section-header">
+                    <h3>إدارة الموردين</h3>
+                    <button onclick="showAddSupplierForm()" class="neumorphic-button">إضافة مورد جديد</button>
+                </div>
+
+                <!-- نموذج إضافة مورد -->
+                <div id="addSupplierForm" class="form-container hidden">
+                    <h4>إضافة مورد جديد</h4>
+                    <div class="form-grid">
+                        <input type="text" id="supplierName" placeholder="اسم التاجر" class="neumorphic-input">
+                        <textarea id="supplierNotes" placeholder="بيان (ملاحظات)" class="neumorphic-input"></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button onclick="hideAddSupplierForm()" class="neumorphic-button secondary">إلغاء</button>
+                        <button onclick="addSupplier()" class="neumorphic-button primary">إضافة المورد</button>
+                    </div>
+                </div>
+
+                <!-- قائمة الموردين -->
+                <div id="suppliersList" class="suppliers-list"></div>
+            </div>
+        </div>
+
+        <!-- علامة تبويب العملاء -->
+        <div id="customersTab" class="tab-content">
+            <div class="customers-management">
+                <div class="section-header">
+                    <h3>إدارة العملاء</h3>
+                    <button onclick="showAddCustomerForm()" class="neumorphic-button">إضافة عميل جديد</button>
+                </div>
+                
+                <!-- نموذج إضافة عميل -->
+                <div id="addCustomerForm" class="form-container hidden">
+                    <h4>إضافة عميل جديد</h4>
+                    <div class="form-grid">
+                        <input type="text" id="customerName" placeholder="اسم العميل" class="neumorphic-input">
+                        <input type="tel" id="customerPhone" placeholder="رقم الهاتف" class="neumorphic-input">
+                        <input type="email" id="customerEmail" placeholder="البريد الإلكتروني" class="neumorphic-input">
+                        <textarea id="customerAddress" placeholder="العنوان" class="neumorphic-input"></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button onclick="hideAddCustomerForm()" class="neumorphic-button secondary">إلغاء</button>
+                        <button onclick="addCustomer()" class="neumorphic-button primary">إضافة العميل</button>
+                    </div>
+                </div>
+
+                <!-- قائمة العملاء -->
+                <div id="customersList" class="customers-list"></div>
+            </div>
+        </div>
+
+        <!-- علامة تبويب الديون -->
+        <div id="debtsTab" class="tab-content">
+            <div class="debts-management">
+                <div class="section-header">
+                    <h3>إدارة الديون والمدفوعات</h3>
+                    <button onclick="refreshDebtsData()" class="neumorphic-button">تحديث البيانات</button>
+                </div>
+
+                <!-- ملخص الديون -->
+                <div class="debts-summary">
+                    <div class="summary-card debt-card">
+                        <div class="summary-icon">💰</div>
+                        <div class="summary-info">
+                            <div class="summary-label">إجمالي الديون</div>
+                            <div class="summary-value" id="totalDebts">0.00</div>
+                        </div>
+                    </div>
+                    <div class="summary-card customers-card">
+                        <div class="summary-icon">👥</div>
+                        <div class="summary-info">
+                            <div class="summary-label">العملاء المدينين</div>
+                            <div class="summary-value" id="debtorsCount">0</div>
+                        </div>
+                    </div>
+                    <div class="summary-card payments-card">
+                        <div class="summary-icon">📊</div>
+                        <div class="summary-info">
+                            <div class="summary-label">المدفوعات اليوم</div>
+                            <div class="summary-value" id="todayPayments">0.00</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- فلاتر وأدوات -->
+                <div class="debts-filters">
+                    <div class="filter-group">
+                        <label>ترتيب حسب:</label>
+                        <select id="debtsSortBy" class="neumorphic-input" onchange="sortDebtsList()">
+                            <option value="balance">قيمة الدين</option>
+                            <option value="name">اسم العميل</option>
+                            <option value="lastTransaction">آخر معاملة</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>عرض:</label>
+                        <select id="debtsFilter" class="neumorphic-input" onchange="filterDebtsList()">
+                            <option value="all">جميع العملاء</option>
+                            <option value="debtors">المدينين فقط</option>
+                            <option value="creditors">الدائنين فقط</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- قائمة الديون -->
+                <div class="debts-list">
+                    <h4>قائمة أرصدة العملاء</h4>
+                    <div id="debtsList"></div>
+                </div>
+
+                <!-- المدفوعات الأخيرة -->
+                <div class="recent-payments">
+                    <h4>المدفوعات الأخيرة (آخر 10)</h4>
+                    <div id="recentPaymentsList"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- علامة تبويب المصروفات -->
+        <div id="expensesTab" class="tab-content">
+            <div class="expenses-management">
+                <div class="section-header">
+                    <h3>إدارة المصروفات</h3>
+                    <button onclick="showAddExpenseForm()" class="neumorphic-button">إضافة مصروف جديد</button>
+                </div>
+                
+                <!-- نموذج إضافة مصروف -->
+                <div id="addExpenseForm" class="form-container hidden">
+                    <h4>إضافة مصروف جديد</h4>
+                    <div class="form-grid">
+                        <input type="text" id="expenseDescription" placeholder="وصف المصروف" class="neumorphic-input">
+                        <input type="number" id="expenseAmount" placeholder="المبلغ" class="neumorphic-input" step="0.01">
+                        <input type="date" id="expenseDate" class="neumorphic-input">
+                        <select id="expenseCategory" class="neumorphic-input">
+                            <option value="">اختر الفئة</option>
+                            <option value="rent">إيجار</option>
+                            <option value="utilities">مرافق</option>
+                            <option value="supplies">مستلزمات</option>
+                            <option value="maintenance">صيانة</option>
+                            <option value="other">أخرى</option>
+                        </select>
+                    </div>
+                    <div class="form-actions">
+                        <button onclick="hideAddExpenseForm()" class="neumorphic-button secondary">إلغاء</button>
+                        <button onclick="addExpense()" class="neumorphic-button primary">إضافة المصروف</button>
+                    </div>
+                </div>
+
+                <!-- قائمة المصروفات -->
+                <div id="expensesList" class="expenses-list"></div>
+            </div>
+        </div>
+
+        <!-- علامة تبويب التقارير -->
+        <div id="reportsTab" class="tab-content">
+            <div class="reports-container">
+                <h3>التقارير المالية</h3>
+                <div class="report-filters">
+                    <select id="reportPeriod" class="neumorphic-input" onchange="generateReport()">
+                        <option value="today">اليوم</option>
+                        <option value="week">هذا الأسبوع</option>
+                        <option value="month">هذا الشهر</option>
+                        <option value="custom">فترة مخصصة</option>
+                    </select>
+                    <div id="customDateRange" class="hidden">
+                        <input type="date" id="startDate" class="neumorphic-input">
+                        <input type="date" id="endDate" class="neumorphic-input">
+                        <button onclick="generateReport()" class="neumorphic-button">إنشاء التقرير</button>
+                    </div>
+                </div>
+                <div id="reportContent" class="report-content"></div>
+            </div>
+        </div>
+
+        <!-- علامة تبويب الإعدادات -->
+        <div id="settingsTab" class="tab-content">
+            <div class="settings-container">
+                <h3>الإعدادات</h3>
+
+                <!-- إعدادات الشركة -->
+                <div class="settings-section">
+                    <h4>بيانات الشركة/المحل</h4>
+                    <div class="form-grid">
+                        <input type="text" id="companyName" placeholder="اسم الشركة/المحل" class="neumorphic-input">
+                        <input type="text" id="activity" placeholder="النشاط" class="neumorphic-input">
+                        <input type="text" id="commercialRegister" placeholder="السجل التجاري" class="neumorphic-input">
+                        <input type="text" id="companyPhone" placeholder="رقم الهاتف" class="neumorphic-input">
+                        <input type="text" id="companyAddress" placeholder="العنوان" class="neumorphic-input">
+                        <input type="email" id="companyEmail" placeholder="البريد الإلكتروني" class="neumorphic-input">
+                        <input type="text" id="customField1" placeholder="المالك / المدير" class="neumorphic-input">
+                        <input type="text" id="customField2" placeholder="الرقم الضريبي" class="neumorphic-input">
+                    </div>
+                </div>
+
+                <!-- إعدادات العملة -->
+                <div class="settings-section">
+                    <h4>إعدادات العملة</h4>
+                    <div class="form-grid">
+                        <input type="text" id="mainCurrency" placeholder="العملة الرئيسية" class="neumorphic-input">
+                        <input type="text" id="subCurrency" placeholder="العملة الفرعية" class="neumorphic-input">
+                        <input type="text" id="currencySymbol" placeholder="رمز العملة" class="neumorphic-input">
+                    </div>
+                </div>
+
+                <!-- إعدادات الضريبة -->
+                <div class="settings-section">
+                    <h4>إعدادات الضريبة</h4>
+                    <div class="form-grid">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="isTaxable"> هل مسؤول بالضريبة
+                        </label>
+                        <input type="number" id="taxRate" placeholder="نسبة الضريبة %" class="neumorphic-input" step="0.01">
+                        <input type="text" id="companyTaxNumber" placeholder="الرقم الضريبي للشركة" class="neumorphic-input">
+                    </div>
+                </div>
+
+                <!-- إعدادات الفواتير -->
+                <div class="settings-section">
+                    <h4>إعدادات الفواتير</h4>
+                    <div class="form-grid">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="showCompanyInInvoice"> عرض بيانات الشركة في الفواتير
+                        </label>
+                    </div>
+                </div>
+
+                <!-- تغيير كلمة المرور -->
+                <div class="settings-section">
+                    <h4>تغيير كلمة المرور</h4>
+                    <div class="form-grid">
+                        <input type="password" id="currentPassword" placeholder="كلمة المرور الحالية" class="neumorphic-input">
+                        <input type="password" id="newPassword" placeholder="كلمة المرور الجديدة" class="neumorphic-input">
+                        <input type="password" id="confirmPassword" placeholder="تأكيد كلمة المرور" class="neumorphic-input">
+                    </div>
+                    <button onclick="changePassword()" class="neumorphic-button">تغيير كلمة المرور</button>
+                </div>
+
+                <!-- حفظ الإعدادات -->
+                <div class="settings-section">
+                    <button onclick="saveAllSettings()" class="neumorphic-button primary">حفظ جميع الإعدادات</button>
+                    <button onclick="showAboutDialog()" class="neumorphic-button" style="background: #74b9ff; color: white; margin-right: 10px;">حول البرنامج</button>
+                </div>
+
+                <!-- إعادة ضبط البيانات -->
+                <div class="settings-section">
+                    <h4>إعادة ضبط البيانات</h4>
+                    <p class="warning-text">تحذير: هذا الإجراء سيحذف جميع البيانات نهائياً</p>
+                    <button onclick="resetAllData()" class="neumorphic-button danger">إعادة ضبط جميع البيانات</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة الفاتورة -->
+    <div id="invoiceModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>فاتورة البيع</h3>
+                <button onclick="closeInvoiceModal()" class="close-btn">&times;</button>
+            </div>
+            <div id="invoiceContent" class="invoice-content"></div>
+            <div class="modal-actions">
+                <button onclick="printInvoice()" class="neumorphic-button primary">طباعة</button>
+                <button onclick="closeInvoiceModal()" class="neumorphic-button secondary">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة تفاصيل العميل -->
+    <div id="customerDetailsModal" class="modal hidden">
+        <div class="modal-content customer-details-modal">
+            <div class="modal-header">
+                <h3>تفاصيل العميل</h3>
+                <button onclick="closeCustomerDetailsModal()" class="close-btn">&times;</button>
+            </div>
+            <div id="customerDetailsContent" class="customer-details-content"></div>
+            <div class="modal-actions">
+                <button onclick="showPaymentForm()" class="neumorphic-button" style="background: #00b894; color: white;">تسجيل دفعة</button>
+                <button onclick="closeCustomerDetailsModal()" class="neumorphic-button secondary">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة تسجيل الدفعة -->
+    <div id="paymentModal" class="modal hidden">
+        <div class="modal-content payment-modal">
+            <div class="modal-header">
+                <h3>تسجيل دفعة</h3>
+                <button onclick="closePaymentModal()" class="close-btn">&times;</button>
+            </div>
+            <div class="payment-form">
+                <div class="form-grid">
+                    <input type="hidden" id="paymentCustomerId">
+                    <input type="number" id="paymentAmount" placeholder="المبلغ المدفوع" class="neumorphic-input" step="0.01">
+                    <textarea id="paymentNotes" placeholder="ملاحظات (اختياري)" class="neumorphic-input"></textarea>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button onclick="recordPayment()" class="neumorphic-button primary">تسجيل الدفعة</button>
+                <button onclick="closePaymentModal()" class="neumorphic-button secondary">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة حول البرنامج -->
+    <div id="aboutModal" class="modal hidden">
+        <div class="modal-content about-modal">
+            <div class="modal-header">
+                <h3>حول البرنامج</h3>
+                <button onclick="closeAboutModal()" class="close-btn">&times;</button>
+            </div>
+            <div class="about-content">
+                <div class="about-logo">📊</div>
+                <h2>نظام إدارة نقاط البيع v1.0</h2>
+                <p>نظام شامل لإدارة المبيعات والمشتريات والمخزون</p>
+
+                <div class="about-features">
+                    <h4>المميزات الرئيسية:</h4>
+                    <ul>
+                        <li>إدارة المنتجات والمخزون</li>
+                        <li>نظام المبيعات والمشتريات</li>
+                        <li>إدارة العملاء والموردين</li>
+                        <li>التقارير والإحصائيات</li>
+                        <li>الثيم الداكن والمضيء</li>
+                    </ul>
+                </div>
+
+                <div class="about-developer">
+                    <p><strong>تم تطويره بواسطة:</strong></p>
+                    <a href="https://wa.me/201141090832" target="_blank" class="developer-link">
+                        🎥 Montaser
+                    </a>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button onclick="closeAboutModal()" class="neumorphic-button primary">إغلاق</button>
+            </div>
+        </div>
+
+        <!-- حقوق الطبع -->
+        <div class="footer">
+            تم تطوير هذا البرنامج بواسطة <a href="https://wa.me/201141090832" target="_blank">Montaser</a>
+        </div>
+    </div>
+
+    <script src="main.js"></script>
+    <script src="database.js"></script>
+    <script src="reports.js"></script>
+    <script src="purchases.js"></script>
+    <script src="suppliers.js"></script>
+    <script src="dashboard.js"></script>
+    <script src="app.js"></script>
+    <script src="reset.js"></script>
+</body>
+</html>
